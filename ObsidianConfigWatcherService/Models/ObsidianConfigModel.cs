@@ -9,4 +9,7 @@ public class ObsidianConfigModel
     
     [JsonPropertyName("frame")]
     public string Frame { get; set; }
+
+    [JsonPropertyName("openSchemes")]
+    public Dictionary<string, bool> OpenSchemes { get; set; }
 }
