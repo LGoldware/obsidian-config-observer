@@ -32,7 +32,11 @@ internal class ObsidianConfigProvider : IProvider<ObsidianConfigModel>
     
     public async void Save(ObsidianConfigModel value)
     {
-        var json = value.ToJson();
-        await File.WriteAllTextAsync(ObsidianConfigFilePath, json);
+        using (FileStream fileStream = new FileStream(ObsidianConfigFilePath, FileMode.Create, FileAccess.Write, FileShare.Read)){
+            using (StreamWriter sw = new StreamWriter(fileStream)){
+                var json = value.ToJson();
+                await sw.WriteAsync(json);
+            }
+        }
     }
 }
