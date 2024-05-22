@@ -7,6 +7,9 @@ using ObsidianConfigWatcherService.Providers.Interfaces;
 
 namespace ObsidianConfigWatcherService.Services;
 
+/// <summary>
+/// Class that manages events related to changes to the Obsidian configuration file
+/// </summary>
 public class ObsidianConfigWatcher : BackgroundService
 {
     private readonly ILogger<ObsidianConfigWatcher> _logger;
@@ -54,7 +57,7 @@ public class ObsidianConfigWatcher : BackgroundService
     private void SetupFileWatcher()
     {
         _fsWatcher.Path = ObsidianConfigProvider.ObsidianConfigDirectoryPath;
-        _fsWatcher.Filter = ObsidianConfigProvider.FileName;
+        _fsWatcher.Filter = ObsidianConfigProvider.FILENAME;
         
         _fsWatcher.NotifyFilter = NotifyFilters.LastWrite;
         _fsWatcher.IncludeSubdirectories = false;

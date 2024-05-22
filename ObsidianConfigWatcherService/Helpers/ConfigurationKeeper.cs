@@ -5,7 +5,7 @@ using ObsidianConfigWatcherService.Models;
 
 namespace ObsidianConfigWatcherService.Helpers;
 
-internal class ConfigurationKeeper : IConfigurationKeeper
+public class ConfigurationKeeper : IConfigurationKeeper
 {
     private ObsidianConfigModel _currentConfiguration;
     

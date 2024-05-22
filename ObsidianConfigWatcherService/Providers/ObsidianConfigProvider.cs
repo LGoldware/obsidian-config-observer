@@ -5,10 +5,13 @@ using ObsidianConfigWatcherService.Providers.Interfaces;
 
 namespace ObsidianConfigWatcherService.Providers;
 
+/// <summary>
+/// Class that provides work with the Obsidian's configuration file
+/// </summary>
 internal class ObsidianConfigProvider : IProvider<ObsidianConfigModel>
 {
-    public const string FileName = "obsidian.json";
-    private const string ObsidianConfigDirectoryName = "obsidian";
+    public const string FILENAME = "obsidian.json";
+    private const string CONFIG_DIRECTORY_NAME = "obsidian";
     
     public static readonly string ObsidianConfigDirectoryPath;
     private static readonly string ObsidianConfigFilePath;
@@ -16,8 +19,8 @@ internal class ObsidianConfigProvider : IProvider<ObsidianConfigModel>
     static ObsidianConfigProvider()
     {
         ObsidianConfigDirectoryPath = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.ApplicationData),
-            ObsidianConfigDirectoryName);
-        ObsidianConfigFilePath = Path.Combine(ObsidianConfigDirectoryPath, FileName);
+            CONFIG_DIRECTORY_NAME);
+        ObsidianConfigFilePath = Path.Combine(ObsidianConfigDirectoryPath, FILENAME);
     }
     
     public ObsidianConfigModel Load()
@@ -32,7 +35,11 @@ internal class ObsidianConfigProvider : IProvider<ObsidianConfigModel>
     
     public async void Save(ObsidianConfigModel value)
     {
-        var json = value.ToJson();
-        await File.WriteAllTextAsync(ObsidianConfigFilePath, json);
+        using (FileStream fileStream = new FileStream(ObsidianConfigFilePath, FileMode.Create, FileAccess.Write, FileShare.Read)){
+            using (StreamWriter sw = new StreamWriter(fileStream)){
+                var json = value.ToJson();
+                await sw.WriteAsync(json);
+            }
+        }
     }
 }
