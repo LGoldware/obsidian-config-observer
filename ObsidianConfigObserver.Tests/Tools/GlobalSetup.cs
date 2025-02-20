@@ -1,4 +1,3 @@
-
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
 
@@ -14,7 +13,7 @@ public static class GlobalSetup
         Services = new ServiceCollection();
     }
 
-    public static IServiceProvider Setup(Action<IServiceCollection, IConfiguration>? action = default)
+    public static IServiceProvider Setup(Action<IServiceCollection, IConfiguration> action = default)
     {
         IConfigurationBuilder builder = new ConfigurationBuilder();
         builder.SetBasePath(Directory.GetCurrentDirectory());
