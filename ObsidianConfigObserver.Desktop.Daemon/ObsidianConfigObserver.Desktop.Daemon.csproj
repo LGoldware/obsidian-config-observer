@@ -1,0 +1,12 @@
+<Project Sdk="Microsoft.NET.Sdk.Worker">
+    <Import Project="../solution.props"/>
+    <PropertyGroup>
+        <TargetFramework>net8.0</TargetFramework>
+        <UserSecretsId>dotnet-ObsidianConfigObserver.BackgroundService-ac2f8759-9bb8-4324-a278-08589f9160aa</UserSecretsId>
+    </PropertyGroup>
+    
+    <ItemGroup>
+      <ProjectReference Include="..\ObsidianConfigObserver.Application\ObsidianConfigObserver.Application.csproj" />
+      <ProjectReference Include="..\ObsidianConfigObserver.Infrastructure\ObsidianConfigObserver.Infrastructure.csproj" />
+    </ItemGroup>
+</Project>

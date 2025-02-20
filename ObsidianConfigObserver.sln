@@ -1,0 +1,68 @@
+﻿
+Microsoft Visual Studio Solution File, Format Version 12.00
+#
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "ObsidianConfigObserver.Tests", "ObsidianConfigObserver.Tests\ObsidianConfigObserver.Tests.csproj", "{B45ABC4C-B75C-4D0C-BC27-D01E911F5A24}"
+EndProject
+Project("{2150E333-8FDC-42A3-9474-1A3956D46DE8}") = "Tests", "Tests", "{A8F3921F-CFEA-4D47-B7A1-E79132D3DE7C}"
+EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "ObsidianConfigObserver.Domain", "ObsidianConfigObserver.Domain\ObsidianConfigObserver.Domain.csproj", "{1491C348-622A-4985-83F8-B723222DA0A1}"
+EndProject
+Project("{2150E333-8FDC-42A3-9474-1A3956D46DE8}") = "Core", "Core", "{D19C9FBB-7D97-4389-89A1-AE38F40D7F36}"
+EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "ObsidianConfigObserver.Contracts", "ObsidianConfigObserver.Contracts\ObsidianConfigObserver.Contracts.csproj", "{E186A849-6BD1-4087-92F0-63FE72E4EB26}"
+EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "ObsidianConfigObserver.Application", "ObsidianConfigObserver.Application\ObsidianConfigObserver.Application.csproj", "{E675899C-066D-4426-8E47-0650F5D342D3}"
+EndProject
+Project("{2150E333-8FDC-42A3-9474-1A3956D46DE8}") = "Infrastructure", "Infrastructure", "{DFF6103A-374F-4DE4-8E82-0CD7BAC724BE}"
+EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "ObsidianConfigObserver.Infrastructure", "ObsidianConfigObserver.Infrastructure\ObsidianConfigObserver.Infrastructure.csproj", "{E6AA198E-B029-4CA6-BA9F-45C470C71694}"
+EndProject
+Project("{2150E333-8FDC-42A3-9474-1A3956D46DE8}") = "SolutionItems", "SolutionItems", "{27D72C3A-89CD-4975-816E-504877BB1CA5}"
+	ProjectSection(SolutionItems) = preProject
+		.gitignore = .gitignore
+		README.md = README.md
+		Directory.Packages.props = Directory.Packages.props
+		solution.props = solution.props
+	EndProjectSection
+EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "ObsidianConfigObserver.Desktop.Daemon", "ObsidianConfigObserver.Desktop.Daemon\ObsidianConfigObserver.Desktop.Daemon.csproj", "{E775A420-BCB3-4D23-8479-0F56E22D0BA4}"
+EndProject
+Global
+	GlobalSection(SolutionConfigurationPlatforms) = preSolution
+		Debug|Any CPU = Debug|Any CPU
+		Release|Any CPU = Release|Any CPU
+	EndGlobalSection
+	GlobalSection(ProjectConfigurationPlatforms) = postSolution
+		{B45ABC4C-B75C-4D0C-BC27-D01E911F5A24}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{B45ABC4C-B75C-4D0C-BC27-D01E911F5A24}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{B45ABC4C-B75C-4D0C-BC27-D01E911F5A24}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{B45ABC4C-B75C-4D0C-BC27-D01E911F5A24}.Release|Any CPU.Build.0 = Release|Any CPU
+		{1491C348-622A-4985-83F8-B723222DA0A1}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{1491C348-622A-4985-83F8-B723222DA0A1}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{1491C348-622A-4985-83F8-B723222DA0A1}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{1491C348-622A-4985-83F8-B723222DA0A1}.Release|Any CPU.Build.0 = Release|Any CPU
+		{E186A849-6BD1-4087-92F0-63FE72E4EB26}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{E186A849-6BD1-4087-92F0-63FE72E4EB26}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{E186A849-6BD1-4087-92F0-63FE72E4EB26}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{E186A849-6BD1-4087-92F0-63FE72E4EB26}.Release|Any CPU.Build.0 = Release|Any CPU
+		{E675899C-066D-4426-8E47-0650F5D342D3}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{E675899C-066D-4426-8E47-0650F5D342D3}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{E675899C-066D-4426-8E47-0650F5D342D3}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{E675899C-066D-4426-8E47-0650F5D342D3}.Release|Any CPU.Build.0 = Release|Any CPU
+		{E6AA198E-B029-4CA6-BA9F-45C470C71694}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{E6AA198E-B029-4CA6-BA9F-45C470C71694}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{E6AA198E-B029-4CA6-BA9F-45C470C71694}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{E6AA198E-B029-4CA6-BA9F-45C470C71694}.Release|Any CPU.Build.0 = Release|Any CPU
+		{E775A420-BCB3-4D23-8479-0F56E22D0BA4}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{E775A420-BCB3-4D23-8479-0F56E22D0BA4}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{E775A420-BCB3-4D23-8479-0F56E22D0BA4}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{E775A420-BCB3-4D23-8479-0F56E22D0BA4}.Release|Any CPU.Build.0 = Release|Any CPU
+	EndGlobalSection
+	GlobalSection(NestedProjects) = preSolution
+		{B45ABC4C-B75C-4D0C-BC27-D01E911F5A24} = {A8F3921F-CFEA-4D47-B7A1-E79132D3DE7C}
+		{1491C348-622A-4985-83F8-B723222DA0A1} = {D19C9FBB-7D97-4389-89A1-AE38F40D7F36}
+		{E186A849-6BD1-4087-92F0-63FE72E4EB26} = {D19C9FBB-7D97-4389-89A1-AE38F40D7F36}
+		{E675899C-066D-4426-8E47-0650F5D342D3} = {D19C9FBB-7D97-4389-89A1-AE38F40D7F36}
+		{E6AA198E-B029-4CA6-BA9F-45C470C71694} = {DFF6103A-374F-4DE4-8E82-0CD7BAC724BE}
+	EndGlobalSection
+EndGlobal

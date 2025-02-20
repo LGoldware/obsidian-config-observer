@@ -1,0 +1,16 @@
+﻿<Project Sdk="Microsoft.NET.Sdk">
+    <Import Project="../solution.props"/>
+    <PropertyGroup>
+        <TargetFramework>net8.0</TargetFramework>
+    </PropertyGroup>
+
+    <ItemGroup>
+      <PackageReference Include="FluentValidation.DependencyInjectionExtensions" />
+      <PackageReference Include="SlimMessageBus.Host.Memory" />
+    </ItemGroup>
+
+    <ItemGroup>
+      <ProjectReference Include="..\ObsidianConfigObserver.Contracts\ObsidianConfigObserver.Contracts.csproj" />
+    </ItemGroup>
+
+</Project>
