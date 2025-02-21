@@ -195,7 +195,7 @@ public class ConfigurationConverterTests : UnitTests
       var options = services.GetService<IOptions<JsonSerializerOptions>>().Value;
       var json = JsonSerializer.Serialize(configuration, options);
       
-      json.Should().Be("""{"vaults":{},"openSchemes":{{"zoommtg":true}}}""");
+      json.Should().Be("""{"vaults":{},"openSchemes":{"zoommtg":true}}""");
       
       return Task.CompletedTask;
     });

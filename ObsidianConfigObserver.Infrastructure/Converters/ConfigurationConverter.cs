@@ -93,9 +93,9 @@ public class ConfigurationConverter : JsonConverter<Configuration>
         if(value.OpenSchemes is not null)
         {
             writer.WritePropertyName("openSchemes");
-            writer.WriteStartObject();
+            // writer.WriteStartObject();
             JsonSerializer.Serialize(writer, value.OpenSchemes, options);
-            writer.WriteEndObject();
+            // writer.WriteEndObject();
         }
         
         writer.WriteEndObject();
