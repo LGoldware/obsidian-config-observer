@@ -46,6 +46,7 @@
 
   <ItemGroup>
     <ProjectReference Include="..\ObsidianConfigObserver.Application\ObsidianConfigObserver.Application.csproj" />
+    <ProjectReference Include="..\ObsidianConfigObserver.Desktop.Daemon\ObsidianConfigObserver.Desktop.Daemon.csproj" />
     <ProjectReference Include="..\ObsidianConfigObserver.Infrastructure\ObsidianConfigObserver.Infrastructure.csproj" />
   </ItemGroup>
 </Project>
