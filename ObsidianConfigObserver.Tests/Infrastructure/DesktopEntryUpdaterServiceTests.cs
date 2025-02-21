@@ -46,7 +46,7 @@ Exec=xdg-open obsidian://open?vault=4321dcba
             await desktopEntryUpdater.UpdateAsync(vaults);
             
             var pathCollection = services.GetRequiredService<PathCollectionHelper>();
-            var entry = await File.ReadAllTextAsync(pathCollection.UserDesktopEntryFilepath).ConfigureAwait(false);
+            var entry = await File.ReadAllTextAsync(pathCollection.UserDesktopEntryFilePath).ConfigureAwait(false);
             entry.Should().Be(ExpectedEntry);
         });
     }

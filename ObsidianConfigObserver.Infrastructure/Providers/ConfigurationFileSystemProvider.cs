@@ -17,13 +17,13 @@ internal class ConfigurationFileSystemProvider(
 {
     public Task<Configuration?> Read()
     {
-        if (!File.Exists(pathCollection.ConfigurationFilepath))
+        if (!File.Exists(pathCollection.ConfigurationFilePath))
         {
             logger.LogInformation("Configuration file does not exist or the service does not have sufficient permissions to read.");
             return Task.FromResult<Configuration?>(null);
         }
         
-        var rawConfig = File.ReadAllText(pathCollection.ConfigurationFilepath);
+        var rawConfig = File.ReadAllText(pathCollection.ConfigurationFilePath);
         var config = JsonSerializer.Deserialize<Configuration>(rawConfig, jsonSerializerOptions.Value);
 
         if (config is null)
@@ -36,7 +36,7 @@ internal class ConfigurationFileSystemProvider(
 
     public async Task Save(Configuration config)
     {
-        await using var fileStream = new FileStream(pathCollection.ConfigurationFilepath, FileMode.Create, FileAccess.Write, FileShare.None);
+        await using var fileStream = new FileStream(pathCollection.ConfigurationFilePath, FileMode.Create, FileAccess.Write, FileShare.None);
         await using var sw = new StreamWriter(fileStream);
         
         var json = JsonSerializer.Serialize(config, jsonSerializerOptions.Value);

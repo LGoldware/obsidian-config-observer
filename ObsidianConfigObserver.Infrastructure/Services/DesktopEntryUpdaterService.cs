@@ -11,7 +11,7 @@ internal class DesktopEntryUpdaterService(PathCollectionHelper pathCollection) :
 {
     public async Task UpdateAsync(IEnumerable<Domain.Configuration.Vault> vaults)
     {
-        var baseTemplate = await File.ReadAllTextAsync(pathCollection.CommonDesktopEntryFilepath)
+        var baseTemplate = await File.ReadAllTextAsync(pathCollection.CommonDesktopEntryFilePath)
             .ConfigureAwait(false);
         
         var builder = new StringBuilder();
@@ -28,7 +28,7 @@ internal class DesktopEntryUpdaterService(PathCollectionHelper pathCollection) :
             builder.AppendLine($"Exec=xdg-open obsidian://open?vault={vault.Id}");
         }
         
-        await File.WriteAllTextAsync(pathCollection.UserDesktopEntryFilepath, builder.ToString())
+        await File.WriteAllTextAsync(pathCollection.UserDesktopEntryFilePath, builder.ToString())
             .ConfigureAwait(false);
     }
 }
