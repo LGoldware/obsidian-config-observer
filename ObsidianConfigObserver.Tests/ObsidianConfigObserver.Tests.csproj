@@ -8,6 +8,7 @@
 
   <ItemGroup>
     <PackageReference Include="FluentAssertions" />
+    <PackageReference Include="Microsoft.Extensions.Hosting" />
     <PackageReference Include="Microsoft.NET.Test.Sdk"/>
     <PackageReference Include="NSubstitute" />
     <PackageReference Include="NUnit"/>
@@ -15,8 +16,6 @@
       <PrivateAssets>all</PrivateAssets>
       <IncludeAssets>runtime; build; native; contentfiles; analyzers; buildtransitive</IncludeAssets>
     </PackageReference>
-    <PackageReference Include="SlimMessageBus.Host.Memory" />
-    <PackageReference Remove="CompareNETObjects" />
   </ItemGroup>
 
   <ItemGroup>
@@ -49,5 +48,4 @@
     <ProjectReference Include="..\ObsidianConfigObserver.Application\ObsidianConfigObserver.Application.csproj" />
     <ProjectReference Include="..\ObsidianConfigObserver.Infrastructure\ObsidianConfigObserver.Infrastructure.csproj" />
   </ItemGroup>
-
 </Project>

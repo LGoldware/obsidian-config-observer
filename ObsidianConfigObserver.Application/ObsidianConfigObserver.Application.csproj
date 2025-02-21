@@ -6,11 +6,11 @@
 
     <ItemGroup>
       <PackageReference Include="FluentValidation.DependencyInjectionExtensions" />
+      <PackageReference Include="Microsoft.Extensions.Hosting" />
       <PackageReference Include="SlimMessageBus.Host.Memory" />
     </ItemGroup>
 
     <ItemGroup>
       <ProjectReference Include="..\ObsidianConfigObserver.Contracts\ObsidianConfigObserver.Contracts.csproj" />
     </ItemGroup>
-
 </Project>

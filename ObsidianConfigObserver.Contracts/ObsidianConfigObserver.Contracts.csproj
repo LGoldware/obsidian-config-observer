@@ -5,11 +5,10 @@
     </PropertyGroup>
 
     <ItemGroup>
-      <PackageReference Include="SlimMessageBus.Host.Memory" />
-    </ItemGroup>
-
-    <ItemGroup>
       <ProjectReference Include="..\ObsidianConfigObserver.Domain\ObsidianConfigObserver.Domain.csproj" />
     </ItemGroup>
 
+    <ItemGroup>
+      <PackageReference Include="SlimMessageBus" />
+    </ItemGroup>
 </Project>
