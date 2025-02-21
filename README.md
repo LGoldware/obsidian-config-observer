@@ -6,16 +6,10 @@ When event of changing is triggered service remove property "Open" in any vault 
 
 ## Build
 
-Before start build service we must restore packages. 
-
 ``` bash
+dotnet clean
 dotnet restore
-```
-
-## How to build
-
-``` bash
-dotnet publish -c Release -r linux-x64 --self-contained=true -p:PublishSingleFile=true -p:GenerateRuntimeConfigurationFiles=true -o artifacts
+dotnet publish ObsidianConfigObserver.Desktop.Daemon -p:DebugType=None -p:DebugSymbols=false --no-restore --output artifacts
 ```
 
 ## How to register service

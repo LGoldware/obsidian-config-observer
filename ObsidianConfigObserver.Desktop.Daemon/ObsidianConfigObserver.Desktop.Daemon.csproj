@@ -2,6 +2,7 @@
     <Import Project="../solution.props"/>
     <PropertyGroup>
         <TargetFramework>net8.0</TargetFramework>
+        <RuntimeIdentifiers>linux-x64</RuntimeIdentifiers>
         <UserSecretsId>dotnet-ObsidianConfigObserver.BackgroundService-ac2f8759-9bb8-4324-a278-08589f9160aa</UserSecretsId>
     </PropertyGroup>
     
@@ -13,5 +14,14 @@
     <ItemGroup>
       <PackageReference Include="Microsoft.Extensions.Hosting" />
       <PackageReference Include="Microsoft.Extensions.Hosting.Systemd" />
+    </ItemGroup>
+
+    <PropertyGroup Condition="'$(Configuration)' == 'Release'">
+        <PublishSingleFile>True</PublishSingleFile>
+    </PropertyGroup>
+    <ItemGroup Condition="'$(Configuration)' == 'Release'">
+        <Content Update="appsettings.Development.json">
+            <CopyToPublishDirectory>Never</CopyToPublishDirectory>
+        </Content>
     </ItemGroup>
 </Project>
