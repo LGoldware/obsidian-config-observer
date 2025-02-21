@@ -35,10 +35,9 @@ public class Configuration()
             return false;
         }
 
-        return Vaults.Equals(other.Vaults) && Frame == other.Frame &&
-               OpenSchemes is null ? other.OpenSchemes is null : other.OpenSchemes is not null &&
-                                                                 OpenSchemes!.Equals(other.OpenSchemes) &&
-                                                                 OpenSchemes.DeepEquals(other.OpenSchemes);
+        return Vaults.SequenceEqual(other.Vaults) && Frame == other.Frame &&
+               (OpenSchemes is null ? other.OpenSchemes is null : other.OpenSchemes is not null &&
+                                                                 OpenSchemes!.DeepEquals(other.OpenSchemes));
     }
 
     public override bool Equals(object? obj) => Equals(obj as Configuration);
