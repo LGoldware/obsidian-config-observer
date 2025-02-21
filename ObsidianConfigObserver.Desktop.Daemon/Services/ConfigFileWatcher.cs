@@ -17,28 +17,26 @@ public class ConfigFileWatcher(IServiceProvider serviceProvider, PathCollectionH
         
         _fileWatcher = new FileSystemWatcher()
         {
-            Filter = Path.GetFileName(pathCollection.ConfigurationFilepath),
+            Path = pathCollection.ConfigurationDirectory,
+            Filter = Path.GetFileName(pathCollection.ConfigurationFilePath),
             NotifyFilter = NotifyFilters.CreationTime |
-                           NotifyFilters.LastAccess |
                            NotifyFilters.LastWrite |
                            NotifyFilters.Size
         };
         _fileWatcher.Changed += OnChanged;
-        _fileWatcher.Created += OnChanged;
+        _fileWatcher.Error += OnError;
+        
         _fileWatcher.EnableRaisingEvents = true;
     }
-
+    
     public Task StopAsync(CancellationToken cancellationToken)
     {
-        if (_fileWatcher is not null)
-        {
-            _fileWatcher.EnableRaisingEvents = false;
-            _fileWatcher.Changed -= OnChanged;
-            _fileWatcher.Created -= OnChanged;
+        _fileWatcher!.EnableRaisingEvents = false;
+        _fileWatcher.Changed -= OnChanged;
+        _fileWatcher.Error -= OnError;
             
-            _fileWatcher.Dispose();
-        }
-        
+        _fileWatcher.Dispose();
+
         return Task.CompletedTask;
     }
     
@@ -48,5 +46,10 @@ public class ConfigFileWatcher(IServiceProvider serviceProvider, PathCollectionH
         var mediator = scope.ServiceProvider.GetRequiredService<IMessageBus>();
 
         mediator.Publish(new ConfigurationUpdatedEvent());
+    }
+    
+    private void OnError(object sender, ErrorEventArgs e)
+    {
+        throw new ApplicationException(e.ToString());
     }
 }
