@@ -1,0 +1,8 @@
+{
+  "vaults": {
+    "abcd1234": {
+      "path": "/path/to/space/name-of-obsidian-space",
+      "ts": 1000000000000
+    }
+  }
+}

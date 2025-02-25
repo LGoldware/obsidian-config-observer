@@ -7,23 +7,27 @@ namespace ObsidianConfigObserver.Desktop.Daemon.Services;
 public class ConfigFileWatcher(IServiceProvider serviceProvider, PathCollectionHelper pathCollection) : IHostedService
 {
     private FileSystemWatcher? _fileWatcher;
-
+    
     public async Task StartAsync(CancellationToken cancellationToken)
     {
-        await using var scope = serviceProvider.CreateAsyncScope();
-        var messageBus = scope.ServiceProvider.GetRequiredService<IMessageBus>();
-        await messageBus.Publish(new ConfigurationUpdatedEvent(), cancellationToken: cancellationToken)
-            .ConfigureAwait(false);
+        if (File.Exists(pathCollection.ConfigurationFilePath))
+        {
+            await using var scope = serviceProvider.CreateAsyncScope();
+            var messageBus = scope.ServiceProvider.GetRequiredService<IMessageBus>();
+            await messageBus.Publish(new ConfigurationUpdatedEvent(), cancellationToken: cancellationToken)
+                .ConfigureAwait(false);
+        }
         
         _fileWatcher = new FileSystemWatcher()
         {
-            Path = pathCollection.ConfigurationDirectory,
+            Path = Path.GetDirectoryName(pathCollection.ConfigurationFilePath)!,
             Filter = Path.GetFileName(pathCollection.ConfigurationFilePath),
             NotifyFilter = NotifyFilters.CreationTime |
                            NotifyFilters.LastWrite |
                            NotifyFilters.Size
         };
         _fileWatcher.Changed += OnChanged;
+        _fileWatcher.Created += OnChanged;        
         _fileWatcher.Error += OnError;
         
         _fileWatcher.EnableRaisingEvents = true;
@@ -33,6 +37,7 @@ public class ConfigFileWatcher(IServiceProvider serviceProvider, PathCollectionH
     {
         _fileWatcher!.EnableRaisingEvents = false;
         _fileWatcher.Changed -= OnChanged;
+        _fileWatcher.Created -= OnChanged;
         _fileWatcher.Error -= OnError;
             
         _fileWatcher.Dispose();
@@ -44,7 +49,6 @@ public class ConfigFileWatcher(IServiceProvider serviceProvider, PathCollectionH
     {
         using var scope = serviceProvider.CreateScope();
         var mediator = scope.ServiceProvider.GetRequiredService<IMessageBus>();
-
         mediator.Publish(new ConfigurationUpdatedEvent());
     }
     

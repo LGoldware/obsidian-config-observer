@@ -42,6 +42,10 @@
     <Content Include="Resources\common-obsidian.desktop">
       <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
     </Content>
+    <None Remove="Resources\obsidian-configuration.json" />
+    <Content Include="Resources\obsidian-configuration.json">
+      <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+    </Content>
   </ItemGroup>
 
   <ItemGroup>

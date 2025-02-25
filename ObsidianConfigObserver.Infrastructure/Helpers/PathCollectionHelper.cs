@@ -7,32 +7,24 @@ namespace ObsidianConfigObserver.Infrastructure.Helpers;
 [ServiceDescriptor(typeof(PathCollectionHelper), ServiceLifetime.Singleton)]
 public class PathCollectionHelper
 {
-    public string ConfigurationDirectory { get; }
     public string ConfigurationFilePath { get; }
     public string UserDesktopEntryFilePath { get; }
     public string CommonDesktopEntryFilePath { get; }
 
     public PathCollectionHelper(IConfiguration configuration)
     {
-        var configFilePath = configuration.GetValue<string>("PathCollection:ConfigurationFilePath");
-        if (!string.IsNullOrWhiteSpace(configFilePath))
+        var configPath = configuration.GetValue<string>("PathCollection:ConfigurationFilePath");
+        if (!string.IsNullOrWhiteSpace(configPath))
         {
-            if (Path.IsPathRooted(configFilePath))
-            {
-                ConfigurationFilePath = configFilePath;
-                ConfigurationDirectory = Path.GetDirectoryName(configFilePath)!;
-            }
-            else
-            {
-                ConfigurationDirectory = Directory.GetCurrentDirectory();
-                ConfigurationFilePath = Path.Combine(ConfigurationDirectory, configFilePath);
-            }
+            ConfigurationFilePath = Path.IsPathRooted(configPath)
+                ? configPath
+                : Path.Combine(Directory.GetCurrentDirectory(),
+                    configPath);
         }
         else
         {
-            ConfigurationDirectory = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.ApplicationData),
-                                         "obsidian");
-            ConfigurationFilePath = Path.Combine(ConfigurationDirectory, "obsidian.json");
+            ConfigurationFilePath = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.ApplicationData),
+                "obsidian", "obsidian.json");
         }
 
         var userEntryPath = configuration.GetValue<string>("PathCollection:UserDesktopEntryFilePath");

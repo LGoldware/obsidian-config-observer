@@ -28,6 +28,12 @@ internal class DesktopEntryUpdaterService(PathCollectionHelper pathCollection) :
             builder.AppendLine($"Exec=xdg-open obsidian://open?vault={vault.Id}");
         }
         
+        var directory = Path.GetDirectoryName(pathCollection.UserDesktopEntryFilePath)!;
+        if (!Directory.Exists(directory))
+        {
+            Directory.CreateDirectory(directory);
+        }
+        
         await File.WriteAllTextAsync(pathCollection.UserDesktopEntryFilePath, builder.ToString())
             .ConfigureAwait(false);
     }
