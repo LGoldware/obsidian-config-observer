@@ -1,0 +1,22 @@
+#!/bin/sh
+current_user=$(logname)
+
+cat <<EOF >/etc/systemd/system/obsidianConfigObserver-@$current_user.service
+[Unit]
+Description=Obsidian configuration file watcher service for $current_user.
+
+[Service]
+Type=notify
+WorkingDirectory=/opt/obsidian-config-observer
+ExecStart=/opt/obsidian-config-observer/ObsidianConfigObserver.Desktop.Daemon
+User=$current_user
+Restart=always
+RestartSec=3
+
+[Install]
+WantedBy=multi-user.target
+EOF
+
+systemctl daemon-reload
+systemctl enable obsidianConfigObserver-@$current_user.service
+systemctl start obsidianConfigObserver-@$current_user.service

@@ -1,0 +1,9 @@
+#!/bin/sh
+current_user=$(logname)
+
+systemctl stop obsidianConfigObserver-@$current_user.service
+systemctl disable obsidianConfigObserver-@$current_user.service
+
+rm /etc/systemd/system/obsidianConfigObserver-@$current_user.service
+
+systemctl daemon-reload

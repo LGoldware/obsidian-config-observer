@@ -1,0 +1,27 @@
+name: CI. Build, test on push in any branch
+on:
+  push:
+
+env:
+  DOTNET_VERSION: '8.0.x'
+
+jobs:
+  build_and_tests:
+    if: >-
+      !startsWith(github.event.ref, 'refs/tags/')
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v4
+      - name: Setup .NET
+        uses: actions/setup-dotnet@v1
+        with:
+          dotnet-version: ${{ env.DOTNET_VERSION }}
+      - name: Restore NuGet packages
+        run: dotnet restore
+      - name: Build solution
+        run: dotnet build --no-restore
+      - name: Check Unit tests
+        run: dotnet test --filter TestCategory=Unit --no-build
+      - name: Check Integration tests
+        run: dotnet test --filter TestCategory=Integration --no-build

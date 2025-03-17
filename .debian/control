@@ -1,0 +1,10 @@
+Package: ${APP_NAME}
+Version: ${VERSION}
+Section: misc
+Priority: optional
+Architecture: ${APP_ARCH}
+Essential: no
+Depends: ${APP_DEPENDS}
+Installed-Size: ${APP_SIZE}
+Maintainer: ${APP_MAINTAINER}
+Description: ${APP_DESC}
