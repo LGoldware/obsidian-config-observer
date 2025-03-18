@@ -17,6 +17,8 @@ public class ConfigFileWatcher(IServiceProvider serviceProvider, PathCollectionH
             await messageBus.Publish(new ConfigurationUpdatedEvent(), cancellationToken: cancellationToken)
                 .ConfigureAwait(false);
         }
+
+        Directory.CreateDirectory(Path.GetDirectoryName(pathCollection.ConfigurationFilePath)!);
         
         _fileWatcher = new FileSystemWatcher()
         {
@@ -27,7 +29,7 @@ public class ConfigFileWatcher(IServiceProvider serviceProvider, PathCollectionH
                            NotifyFilters.Size
         };
         _fileWatcher.Changed += OnChanged;
-        _fileWatcher.Created += OnChanged;        
+        _fileWatcher.Created += OnChanged;
         _fileWatcher.Error += OnError;
         
         _fileWatcher.EnableRaisingEvents = true;

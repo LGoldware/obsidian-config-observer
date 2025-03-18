@@ -1,3 +1,4 @@
+using FluentAssertions;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.DependencyInjection.Extensions;
@@ -68,5 +69,44 @@ public class ConfigFileWatcherTests : UnitTests
             
             await configWatcherService.StopAsync(default!);
         });
+    }
+    
+    [Test]
+    public async Task OnStart_ShouldCreateDirectoryWithSubdirectoriesThatContainsConfiguration_WhenDirectoriesNotExist()
+    {
+        var configurationFilePath = Path.Combine(Directory.GetCurrentDirectory(), "directory1", "obsidian.json");
+
+        if (Directory.Exists(Path.GetDirectoryName(configurationFilePath)))
+        {
+            Directory.Delete(Path.GetDirectoryName(configurationFilePath)!, true);
+        }
+        
+        ConfigureServices((services, _) =>
+        {
+            var messageBus = Substitute.For<IMessageBus>();
+            services.Replace(ServiceDescriptor.Transient(_ => messageBus));
+            
+            var dictionary = new Dictionary<string, string>()
+            {
+                { "PathCollection:ConfigurationFilePath", configurationFilePath }
+            };
+            IConfiguration mockConfig = new ConfigurationBuilder()
+                .AddInMemoryCollection(dictionary)
+                .Build();
+            services.Replace(ServiceDescriptor.Singleton(mockConfig));
+        });
+
+        await ExecuteInScope(async (services) =>
+        {
+            await using var scope = services.CreateAsyncScope();
+            var pathCollection = services.GetRequiredService<PathCollectionHelper>();
+            
+            var configWatcherService = new ConfigFileWatcher(services, pathCollection);
+            await configWatcherService.StartAsync(default!);
+            await configWatcherService.StopAsync(default!);
+        });
+
+        var result = Directory.Exists(Path.GetDirectoryName(configurationFilePath));
+        result.Should().BeTrue();
     }
 }
