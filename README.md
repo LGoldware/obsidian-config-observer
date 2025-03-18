@@ -1,20 +1,66 @@
-# Obsidian config watcher service
+# Obsidian config observer
 
-This service watch of Obsidian configuration file.
+Сервис выполняет определенные действия основанные на изменениях в файле конфигурации Obsidian для текущего пользователя.
 
-When event of changing is triggered service remove property "Open" in any vault and update desktop entry current user.
+## События и действия
 
-## Build
+Ниже приведены отслеживаемые сервисом изменения в файле конфигурации и реакция на них.
 
-``` bash
-dotnet clean
-dotnet restore
-dotnet publish ObsidianConfigObserver.Desktop.Daemon -p:DebugType=None -p:DebugSymbols=false --no-restore --output artifacts
+### При старте
+
+В момент запуска сервиса, при наличии файла конфигурации, выполняются следующие действия:
+
+- задание значение "False" в поле "Open" для каждого хранилища, с последующим сохранением файла конфигурации
+- обновление списка доступных для открытия хранилищ из контекстного меню иконки приложения 
+
+В случае отсутствия файла сервис ожидает его появления и затем выполняет действия описанные выше.
+
+### В процессе работы
+
+Тут можно отметить только несколько случаев:
+
+- наличие значение "True" в поле "Open" в любом из хранилищ => задаем значение "False" в поле "Open" для каждого хранилища, сохраняем файл конфигурации
+- количество хранилищ было изменено => выполняем действия как при старте сервиса
+
+## Переназначение местонахождения файлов
+
+По определенным причинам может возникнуть необходимость указать местонахождение файла конфигурации либо же какой файл использовать как основу для генерации нового desktop файла.
+Для этого требуется изменить содержимое файла appsettings.json, находящийся рядом с исполняемым файлом.
+
+```json
+{
+  // ... имеющееся содержимое по умолчанию
+  
+  "PathCollection" : {
+    // путь к файлу концигурации Obsidian (не обязательный)
+    "ConfigurationFilePath" : "/path/to/file/obsidian.json",
+    // путь к генерируемому файлу desktop со списком доступных хранилищ (не обязательный)
+    "UserDesktopEntryFilePath" : "/path/to/file/user-obsidian.desktop",
+    // путь к файлу основе, используемый для генерации пользовательского файла desktop (не обязательный)
+    "CommonDesktopEntryFilePath" : "Resources/common-obsidian.desktop"
+  }
+}
 ```
 
-## How to register service
+Можно использовать, как относительные, так и полные пути к файлам.
 
-Make a configuration file for Systemd with next content:
+## Ручная сборка и запуск
+
+### Сборка
+
+Для выполнения ручной сборки приложения необходимо выполнить следующую последовательность команд:
+
+``` bash
+dotnet restore
+dotnet build --no-restore
+dotnet publish ObsidianConfigObserver.Desktop.Daemon --runtime linux-x64 --self-contained -p:DebugType=None -o artifacts
+```
+
+Результатом в папке `artifacts` будет 2 файла, которые требуется поместить в удобную директорию.
+
+### Регистрация службы в SystemD
+
+Используя шаблон ниже, создаем файл конфигурации службы.
 
 ``` text
 [Unit]
@@ -23,7 +69,7 @@ Description=Obsidian configuration file watcher service.
 [Service]
 Type=notify
 WorkingDirectory=<directoryWithExecutableFile>
-ExecStart=<directoryWithExecutableFile>/ObsidianConfigWatcherService
+ExecStart=<directoryWithExecutableFile>/obsidian-config-observer
 User=<yourUserName>
 Restart=always
 RestartSec=5
@@ -33,7 +79,7 @@ WantedBy=multi-user.target
 ```
 
 <details>
-  <summary>Example</summary>
+  <summary>Пример</summary>
   
   ``` text
     [Unit]
@@ -41,8 +87,8 @@ WantedBy=multi-user.target
 
     [Service]
     Type=notify
-    WorkingDirectory=/opt/ObsidianConfigWatcherService
-    ExecStart=/opt/ObsidianConfigWatcherService/ObsidianConfigWatcherService
+    WorkingDirectory=/opt/obsidian-config-observer
+    ExecStart=/opt/obsidian-config-observer/ObsidianConfigObserver.Desktop.Daemon
     User=user
     Restart=always
     RestartSec=5
@@ -52,17 +98,19 @@ WantedBy=multi-user.target
   ```
 </details>
 
-Systemd expects all configuration files to be put under '/etc/systemd/system/'. Copy the service configuration file to '/etc/systemd/system/obsidianConfigWatcher.service'. Then tell systemd to reload the configuration files, and start the service.
+SystemD ожидает, что все конфигурационные файлы будут помещены в '/etc/systemd/system/'. 
+Скопируйте файл конфигурации службы в '/etc/systemd/system/obsidianConfigObserver.service'.
 
+Затем укажите демону SystemD перезагрузить файлы конфигурации и запустить службу.
 
 ``` bash
 sudo systemctl daemon-reload
-sudo systemctl start obsidianConfigWatcher
+sudo systemctl start obsidianConfigObserver
 ```
 
-To enable automatic startup of the service on boot, run the following command:
+Чтобы включить автоматический запуск службы при загрузке, выполните следующую команду:
 
 ``` bash
-sudo systemctl enable obsidianConfigWatcher
+sudo systemctl enable obsidianConfigObserver
 ```
 
