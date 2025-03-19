@@ -1,15 +1,19 @@
 #!/bin/sh
-current_user=$(logname)
+if [ -n "$SUDO_USER" ]; then
+  USERNAME=$SUDO_USER
+else
+  USERNAME=$(whoami)
+fi
 
-cat <<EOF >/etc/systemd/system/obsidianConfigObserver-@$current_user.service
+cat <<EOF >/etc/systemd/system/obsidianConfigObserver-@$USERNAME.service
 [Unit]
-Description=Obsidian configuration file watcher service for $current_user.
+Description=Obsidian configuration file watcher service for $USERNAME.
 
 [Service]
 Type=notify
 WorkingDirectory=/opt/obsidian-config-observer
 ExecStart=/opt/obsidian-config-observer/ObsidianConfigObserver.Desktop.Daemon
-User=$current_user
+User=$USERNAME
 Restart=always
 RestartSec=3
 
@@ -18,5 +22,5 @@ WantedBy=multi-user.target
 EOF
 
 systemctl daemon-reload
-systemctl enable obsidianConfigObserver-@$current_user.service
-systemctl start obsidianConfigObserver-@$current_user.service
+systemctl enable obsidianConfigObserver-@$USERNAME.service
+systemctl start obsidianConfigObserver-@$USERNAME.service

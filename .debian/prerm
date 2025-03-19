@@ -1,9 +1,13 @@
 #!/bin/sh
-current_user=$(logname)
+if [ -n "$SUDO_USER" ]; then
+  USERNAME=$SUDO_USER
+else
+  USERNAME=$(whoami)
+fi
 
-systemctl stop obsidianConfigObserver-@$current_user.service
-systemctl disable obsidianConfigObserver-@$current_user.service
+systemctl stop obsidianConfigObserver-@$USERNAME.service
+systemctl disable obsidianConfigObserver-@$USERNAME.service
 
-rm /etc/systemd/system/obsidianConfigObserver-@$current_user.service
+rm /etc/systemd/system/obsidianConfigObserver-@$USERNAME.service
 
 systemctl daemon-reload
