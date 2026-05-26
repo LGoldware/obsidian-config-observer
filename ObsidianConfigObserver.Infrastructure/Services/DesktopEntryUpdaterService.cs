@@ -13,9 +13,10 @@ internal class DesktopEntryUpdaterService(PathCollectionHelper pathCollection) :
     {
         var baseTemplate = await File.ReadAllTextAsync(pathCollection.CommonDesktopEntryFilePath)
             .ConfigureAwait(false);
+        var normalisedBaseTemplate = baseTemplate.Trim(); 
         
         var builder = new StringBuilder();
-        builder.AppendLine(baseTemplate);
+        builder.AppendLine(normalisedBaseTemplate);
         
         var actions = string.Join(';', vaults.Select(x => $"open-{x.Id}"));
         builder.AppendLine($"Actions={actions};");

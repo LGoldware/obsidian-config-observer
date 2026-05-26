@@ -13,7 +13,7 @@ internal class ConfigurationRequestHandler(
     IRequestHandler<UpdateConfigurationCommand, Domain.Configuration.Configuration>
 {
     public async Task<Domain.Configuration.Configuration?> OnHandle(GetNewConfigurationQuery request,
-        CancellationToken cancellationToken) => await fsProvider.Read().ConfigureAwait(false);
+        CancellationToken cancellationToken) => await fsProvider.ReadAsync().ConfigureAwait(false);
     
     public async Task<Domain.Configuration.Configuration?> OnHandle(GetCurrentConfigurationQuery request, CancellationToken cancellationToken) =>
         await inMemoryProvider.Get().ConfigureAwait(false);
@@ -22,7 +22,7 @@ internal class ConfigurationRequestHandler(
         CancellationToken cancellationToken)
     {
         await inMemoryProvider.Set(request.Configuration!).ConfigureAwait(false);
-        await fsProvider.Save(request.Configuration!).ConfigureAwait(false);
+        await fsProvider.SaveAsync(request.Configuration!).ConfigureAwait(false);
         return request.Configuration!;
     }
 }

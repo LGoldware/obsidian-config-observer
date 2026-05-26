@@ -15,15 +15,15 @@ internal class ConfigurationFileSystemProvider(
     IOptions<JsonSerializerOptions> jsonSerializerOptions,
     PathCollectionHelper pathCollection) : IFileSystemProvider<Configuration>
 {
-    public Task<Configuration?> Read()
+    public async Task<Configuration?> ReadAsync()
     {
         if (!File.Exists(pathCollection.ConfigurationFilePath))
         {
             logger.LogInformation("Configuration file does not exist or the service does not have sufficient permissions to read.");
-            return Task.FromResult<Configuration?>(null);
+            return null;
         }
         
-        var rawConfig = File.ReadAllText(pathCollection.ConfigurationFilePath);
+        var rawConfig = await File.ReadAllTextAsync(pathCollection.ConfigurationFilePath);
         var config = JsonSerializer.Deserialize<Configuration>(rawConfig, jsonSerializerOptions.Value);
 
         if (config is null)
@@ -31,10 +31,10 @@ internal class ConfigurationFileSystemProvider(
             logger.LogInformation("Configuration file is empty or contains invalid JSON.");
         }
         
-        return Task.FromResult(config);
+        return config;
     }
 
-    public async Task Save(Configuration config)
+    public async Task SaveAsync(Configuration config)
     {
         await using var fileStream = new FileStream(pathCollection.ConfigurationFilePath, FileMode.Create, FileAccess.Write, FileShare.None);
         await using var sw = new StreamWriter(fileStream);

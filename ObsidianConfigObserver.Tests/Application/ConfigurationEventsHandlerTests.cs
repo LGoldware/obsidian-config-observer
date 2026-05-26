@@ -27,7 +27,7 @@ public class ConfigurationEventsHandlerTests : UnitTests
             }
         ]);
         var fsProvider = Substitute.For<IFileSystemProvider<Configuration>>();
-        fsProvider.Read().Returns(Task.FromResult(config));
+        fsProvider.ReadAsync().Returns(Task.FromResult(config));
 
         var desktopEntryService = Substitute.For<IDesktopEntryUpdaterService>();
         
@@ -48,7 +48,7 @@ public class ConfigurationEventsHandlerTests : UnitTests
         config.Vaults.Any(x => x.Open).Should().BeFalse();
         
         await memoryProvider.Received(1).Set(config);
-        await fsProvider.Received(1).Save(config);
+        await fsProvider.Received(1).SaveAsync(config);
         await desktopEntryService.Received(1).UpdateAsync(config.Vaults);
     }
     
@@ -75,7 +75,7 @@ public class ConfigurationEventsHandlerTests : UnitTests
         memoryProvider.Get().Returns(Task.FromResult(currentConfig));
         
         var fsProvider = Substitute.For<IFileSystemProvider<Configuration>>();
-        fsProvider.Read().Returns(Task.FromResult(newConfig));
+        fsProvider.ReadAsync().Returns(Task.FromResult(newConfig));
 
         var desktopEntryService = Substitute.For<IDesktopEntryUpdaterService>();
         
@@ -96,7 +96,7 @@ public class ConfigurationEventsHandlerTests : UnitTests
         newConfig.Vaults.Any(x => x.Open).Should().BeFalse();
         
         await memoryProvider.Received(1).Set(newConfig);
-        await fsProvider.Received(1).Save(newConfig);
+        await fsProvider.Received(1).SaveAsync(newConfig);
         await desktopEntryService.Received(1).UpdateAsync(newConfig.Vaults);
     }
     
@@ -120,7 +120,7 @@ public class ConfigurationEventsHandlerTests : UnitTests
         memoryProvider.Get().Returns(Task.FromResult(currentConfig));
         
         var fsProvider = Substitute.For<IFileSystemProvider<Configuration>>();
-        fsProvider.Read().Returns(Task.FromResult(newConfig));
+        fsProvider.ReadAsync().Returns(Task.FromResult(newConfig));
 
         
         ConfigureServices((services, _) =>
@@ -139,7 +139,7 @@ public class ConfigurationEventsHandlerTests : UnitTests
         newConfig.Vaults.Any(x => x.Open).Should().BeFalse();
         
         await memoryProvider.Received(1).Set(newConfig);
-        await fsProvider.Received(1).Save(newConfig);
+        await fsProvider.Received(1).SaveAsync(newConfig);
     }
     
     [Test]
@@ -162,7 +162,7 @@ public class ConfigurationEventsHandlerTests : UnitTests
         memoryProvider.Get().Returns(Task.FromResult(currentConfig));
         
         var fsProvider = Substitute.For<IFileSystemProvider<Configuration>>();
-        fsProvider.Read().Returns(Task.FromResult(newConfig));
+        fsProvider.ReadAsync().Returns(Task.FromResult(newConfig));
 
         var desktopEntryService = Substitute.For<IDesktopEntryUpdaterService>();
         
@@ -183,7 +183,7 @@ public class ConfigurationEventsHandlerTests : UnitTests
         newConfig.Vaults.Any(x => x.Open).Should().BeFalse();
         
         await memoryProvider.Received(0).Set(newConfig);
-        await fsProvider.Received(0).Save(newConfig);
+        await fsProvider.Received(0).SaveAsync(newConfig);
         await desktopEntryService.Received(0).UpdateAsync(newConfig.Vaults);
     }
     
@@ -204,7 +204,7 @@ public class ConfigurationEventsHandlerTests : UnitTests
         memoryProvider.Get().Returns(Task.FromResult(currentConfig));
         
         var fsProvider = Substitute.For<IFileSystemProvider<Configuration>>();
-        fsProvider.Read().Returns(Task.FromResult(newConfig));
+        fsProvider.ReadAsync().Returns(Task.FromResult(newConfig));
 
         var desktopEntryService = Substitute.For<IDesktopEntryUpdaterService>();
         
@@ -225,7 +225,7 @@ public class ConfigurationEventsHandlerTests : UnitTests
         newConfig.Vaults.Any(x => x.Open).Should().BeFalse();
         
         await memoryProvider.Received(0).Set(newConfig);
-        await fsProvider.Received(0).Save(newConfig);
+        await fsProvider.Received(0).SaveAsync(newConfig);
         await desktopEntryService.Received(0).UpdateAsync(newConfig.Vaults);
     }
 }
