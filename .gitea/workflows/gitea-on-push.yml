@@ -1,0 +1,13 @@
+name: Any push on feature/**, develop, release/**, hotfix/** branches
+
+on:
+  push:
+    branches:
+      - feature/**
+      - develop
+      - release/**
+      - hotfix/**
+
+jobs:
+  push-dotnet-workflow:
+    uses: https://git.lware.in/devops/cicd/.gitea/workflows/dotnet.yaml@master

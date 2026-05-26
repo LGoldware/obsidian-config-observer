@@ -1,8 +1,8 @@
 <Project Sdk="Microsoft.NET.Sdk.Worker">
     <Import Project="../solution.props"/>
     <PropertyGroup>
-        <TargetFramework>net8.0</TargetFramework>
-        <RuntimeIdentifiers>linux-x64</RuntimeIdentifiers>
+        <TargetFramework>net10.0</TargetFramework>
+        <RuntimeIdentifier>linux-x64</RuntimeIdentifier>
         <UserSecretsId>dotnet-ObsidianConfigObserver.BackgroundService-ac2f8759-9bb8-4324-a278-08589f9160aa</UserSecretsId>
     </PropertyGroup>
     
