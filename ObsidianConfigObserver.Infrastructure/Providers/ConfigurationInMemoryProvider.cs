@@ -8,16 +8,16 @@ namespace ObsidianConfigObserver.Infrastructure.Providers;
 [ServiceDescriptor(typeof(IInMemoryProvider<Configuration>), ServiceLifetime.Singleton)]
 internal class ConfigurationInMemoryProvider : IInMemoryProvider<Configuration>
 {
-    private Configuration? _configuration;
+    private volatile Configuration? config;
     
-    public Task<Configuration?> Get()
+    public ValueTask<Configuration?> GetAsync()
     {
-        return Task.FromResult(_configuration);
+        return ValueTask.FromResult(config);
     }
 
-    public Task Set(Configuration obj)
+    public ValueTask SetAsync(Configuration obj)
     {
-        _configuration = obj;
-        return Task.CompletedTask;
+        config = obj;
+        return ValueTask.CompletedTask;
     }
 }

@@ -5,7 +5,7 @@ using Microsoft.Extensions.DependencyInjection.Extensions;
 using ObsidianConfigObserver.Infrastructure.Helpers;
 using ObsidianConfigObserver.Tests.Tools;
 
-namespace ObsidianConfigObserver.Tests.Infrastructure;
+namespace ObsidianConfigObserver.Tests.Infrastructure.Helpers;
 
 public class PathCollectionHelperTests : UnitTests
 {

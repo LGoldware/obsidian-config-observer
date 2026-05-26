@@ -10,7 +10,7 @@ public static class DictionaryHelper
             return false;
         }
 
-        return current.All(pair => other.TryGetValue(pair.Key, out var value) 
+        return current.All(pair => other.TryGetValue(pair.Key, out TValue? value) 
                                  && EqualityComparer<TValue>.Default.Equals(pair.Value, value));
     }
 }

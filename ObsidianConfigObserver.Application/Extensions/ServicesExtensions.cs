@@ -21,7 +21,7 @@ public static class ServicesExtensions
 
         services.AddLogging();
         services.AddScoped(typeof(ISendInterceptor<,>), typeof(ValidationBehavior<,>));
-        services.AddScoped(typeof(ISendInterceptor<,>), typeof(LoggingBehavior<,>));
+        services.AddScoped(typeof(IProducerInterceptor<>), typeof(LoggingBehavior<>));
         services.AddScoped(typeof(ISendInterceptor<,>), typeof(PerformanceBehavior<,>));
         services.AddValidatorsFromAssembly(Assembly.GetExecutingAssembly(), includeInternalTypes: true);
     }

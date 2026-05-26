@@ -12,34 +12,69 @@ namespace ObsidianConfigObserver.Infrastructure.Providers;
 [ServiceDescriptor(typeof(IFileSystemProvider<Configuration>), ServiceLifetime.Transient)]
 internal class ConfigurationFileSystemProvider(
     ILogger<ConfigurationFileSystemProvider> logger,
-    IOptions<JsonSerializerOptions> jsonSerializerOptions,
+    IOptions<JsonSerializerOptions> jsonOptions,
     PathCollectionHelper pathCollection) : IFileSystemProvider<Configuration>
 {
-    public Task<Configuration?> Read()
+    private readonly string path = pathCollection.ConfigurationFilePath;
+    
+    public async Task<Configuration?> ReadAsync(CancellationToken cancellationToken = default)
     {
-        if (!File.Exists(pathCollection.ConfigurationFilePath))
+        try
         {
-            logger.LogInformation("Configuration file does not exist or the service does not have sufficient permissions to read.");
-            return Task.FromResult<Configuration?>(null);
-        }
-        
-        var rawConfig = File.ReadAllText(pathCollection.ConfigurationFilePath);
-        var config = JsonSerializer.Deserialize<Configuration>(rawConfig, jsonSerializerOptions.Value);
+            if (!File.Exists(path))
+            {
+                logger.LogError("File does not exist: {path}", path);
+                return null;
+            }
 
-        if (config is null)
-        {
-            logger.LogInformation("Configuration file is empty or contains invalid JSON.");
+            string raw = await File.ReadAllTextAsync(path, cancellationToken).ConfigureAwait(false);
+            return JsonSerializer.Deserialize<Configuration>(raw, jsonOptions.Value);
         }
-        
-        return Task.FromResult(config);
+        catch (JsonException ex)
+        {
+            logger.LogError(ex, "File is empty or contains invalid JSON: {path}", path);
+        }
+        catch (UnauthorizedAccessException ex)
+        {
+            logger.LogError(ex, "Access denied: {path}", path);
+        }
+        catch (IOException ex)
+        {
+            logger.LogError(ex, "I/O error while reading file: {path}", path);
+        }
+        catch (Exception ex)
+        {
+            logger.LogCritical(ex, "Unexpected error reading file: {path}", path);
+        }
+
+        return null;
     }
 
-    public async Task Save(Configuration config)
+    public async Task SaveAsync(Configuration config, CancellationToken cancellationToken = default)
     {
-        await using var fileStream = new FileStream(pathCollection.ConfigurationFilePath, FileMode.Create, FileAccess.Write, FileShare.None);
-        await using var sw = new StreamWriter(fileStream);
+        try
+        {
+            await using FileStream fileStream = new FileStream(path, FileMode.Create, FileAccess.Write, FileShare.None);
+            await using StreamWriter sw = new StreamWriter(fileStream);
         
-        var json = JsonSerializer.Serialize(config, jsonSerializerOptions.Value);
-        await sw.WriteAsync(json).ConfigureAwait(false);
+            string json = JsonSerializer.Serialize(config, jsonOptions.Value);
+            await sw.WriteAsync(json).ConfigureAwait(false);
+        }
+        catch (JsonException ex)
+        {
+            logger.LogError(ex, "JSON serialization error for file: {path}", path);
+        }
+        catch (UnauthorizedAccessException ex)
+        {
+            logger.LogError(ex, "Access denied: {path}", path);
+        }
+        catch (IOException ex)
+        {
+            logger.LogError(ex, "I/O error writing file: {path}", path);
+        }
+        catch (Exception ex)
+        {
+            logger.LogCritical(ex, "Unexpected error writing file: {path}", path);
+        }
     }
 }

@@ -1,0 +1,31 @@
+on:
+  release:
+    types:
+      - published
+      - prereleased
+
+jobs:
+  release-check-rules:
+    uses: https://git.lware.in/devops/cicd/.gitea/workflows/release-rules.yaml@master
+  
+  release-dotnet-workflow:
+    uses: https://git.lware.in/devops/cicd/.gitea/workflows/dotnet.yaml@master
+    needs: [release-check-rules]
+    with:
+      solution_file: ${{ vars.SOLUTION_FILE }}
+      configuration: 'Release'
+      publish_artifacts: 'true'
+  
+  release-debian-workflow:
+    uses: https://git.lware.in/devops/cicd/.gitea/workflows/debian.yaml@master
+    needs: [release-dotnet-workflow]
+    with:
+      package_name: ${{ vars.PACKAGE_NAME }}
+      package_version: ${{ github.event.release.tag_name }}
+      package_arch: ${{ vars.PACKAGE_ARCH }}
+      package_depends: ${{ vars.PACKAGE_DEPENDS }}
+      package_description: ${{ vars.PACKAGE_DESCRIPTION }}
+      package_maintainer: ${{ vars.PACKAGE_MAINTAINER }}
+      registry_user: ${{ vars.REGISTRY_USER }}
+    secrets:
+      registry_api_key: ${{ secrets.REGISTRY_TOKEN }}

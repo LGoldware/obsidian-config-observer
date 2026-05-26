@@ -1,0 +1,22 @@
+<Solution>
+  <Folder Name="/Core/">
+    <Project Path="ObsidianConfigObserver.Application/ObsidianConfigObserver.Application.csproj" />
+    <Project Path="ObsidianConfigObserver.Contracts/ObsidianConfigObserver.Contracts.csproj" />
+    <Project Path="ObsidianConfigObserver.Domain/ObsidianConfigObserver.Domain.csproj" />
+  </Folder>
+  <Folder Name="/Infrastructure/">
+    <Project Path="ObsidianConfigObserver.Infrastructure/ObsidianConfigObserver.Infrastructure.csproj" />
+  </Folder>
+  <Folder Name="/SolutionItems/">
+    <File Path=".gitea/workflows/gitea-on-push.yml" />
+    <File Path=".gitea/workflows/gitea-release.yml" />
+    <File Path=".gitignore" />
+    <File Path="Directory.Packages.props" />
+    <File Path="README.md" />
+    <File Path="solution.props" />
+  </Folder>
+  <Folder Name="/Tests/">
+    <Project Path="ObsidianConfigObserver.Tests/ObsidianConfigObserver.Tests.csproj" />
+  </Folder>
+  <Project Path="ObsidianConfigObserver.Desktop.Daemon/ObsidianConfigObserver.Desktop.Daemon.csproj" />
+</Solution>
