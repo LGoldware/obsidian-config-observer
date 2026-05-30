@@ -1,6 +1,7 @@
 using System.Reflection;
 using System.Text.Json;
 using Microsoft.Extensions.DependencyInjection;
+using ObsidianConfigObserver.Domain.DesktopEntry;
 using ObsidianConfigObserver.Infrastructure.Converters;
 using Scrutor;
 using SlimMessageBus.Host;
@@ -28,5 +29,6 @@ public static class ServicesExtensions
             builder.WithProviderMemory().AutoDeclareFrom(Assembly.GetExecutingAssembly())
                 .AddServicesFromAssembly(Assembly.GetExecutingAssembly());
         });
+        services.AddTransient<IIniConverter<DesktopEntry>>(_ => new DesktopEntryConverter());
     }
 }
