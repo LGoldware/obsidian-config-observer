@@ -5,7 +5,7 @@ using Microsoft.Extensions.Options;
 using ObsidianConfigObserver.Domain.Configuration;
 using ObsidianConfigObserver.Tests.Tools;
 
-namespace ObsidianConfigObserver.Tests.Infrastructure;
+namespace ObsidianConfigObserver.Tests.Infrastructure.Converters;
 
 public class ConfigurationConverterTests : UnitTests
 {

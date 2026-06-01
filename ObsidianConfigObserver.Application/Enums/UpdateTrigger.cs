@@ -1,6 +1,6 @@
 namespace ObsidianConfigObserver.Application.Enums;
 
-internal enum UpdateTrigger
+public enum UpdateTrigger
 {
     ConfigurationMissing,
     VaultsCountChanged,

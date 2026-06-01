@@ -1,7 +1,6 @@
 using Microsoft.Extensions.Logging;
 using ObsidianConfigObserver.Application.Configuration.Extensions;
 using ObsidianConfigObserver.Application.Enums;
-using ObsidianConfigObserver.Application.Extensions;
 using ObsidianConfigObserver.Contracts.Configuration.Commands;
 using ObsidianConfigObserver.Contracts.Configuration.Events;
 using ObsidianConfigObserver.Contracts.Configuration.Queries;

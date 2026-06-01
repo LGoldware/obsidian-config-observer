@@ -2,7 +2,7 @@ using ObsidianConfigObserver.Application.Enums;
 
 namespace ObsidianConfigObserver.Application.Configuration.Extensions;
 
-internal static class ConfigurationExtensions
+public static class ConfigurationExtensions
 {
     public static UpdateTrigger GetTriggerToUpdate(this Domain.Configuration.Configuration? current,
         Domain.Configuration.Configuration? loaded)

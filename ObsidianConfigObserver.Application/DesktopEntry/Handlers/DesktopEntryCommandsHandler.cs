@@ -17,7 +17,7 @@ public class DesktopEntryCommandsHandler(
 
         if (entry is null)
         {
-            logger.LogError("Can't make ");
+            logger.LogError("Cannot update desktop entry");
             return;
         }
         

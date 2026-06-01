@@ -13,4 +13,8 @@
     <ItemGroup>
       <ProjectReference Include="..\ObsidianConfigObserver.Contracts\ObsidianConfigObserver.Contracts.csproj" />
     </ItemGroup>
+
+    <ItemGroup>
+        <InternalsVisibleTo Include="ObsidianConfigObserver.Tests" />
+    </ItemGroup>
 </Project>

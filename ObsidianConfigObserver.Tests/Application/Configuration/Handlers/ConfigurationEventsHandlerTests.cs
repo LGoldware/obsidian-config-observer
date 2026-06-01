@@ -8,17 +8,17 @@ using ObsidianConfigObserver.Domain.Configuration;
 using ObsidianConfigObserver.Tests.Tools;
 using SlimMessageBus;
 
-namespace ObsidianConfigObserver.Tests.Application;
+namespace ObsidianConfigObserver.Tests.Application.Configuration.Handlers;
 
 public class ConfigurationEventsHandlerTests : UnitTests
 {
     [Test]
-    public async Task OnHandle_ShouldNormaliseAndUpdateConfigurationAndUpdateDesktopEntry_WhenCurrentConfigurationNotSet()
+    public async Task OnHandle_ShouldNormaliseAndUpdateConfigurationAndUpdateDesktopEntry_WhenCurrentConfigurationIsNull()
     {
-        var memoryProvider = Substitute.For<IInMemoryProvider<Configuration>>();
-        memoryProvider.Get().Returns(Task.FromResult<Configuration>(null));
+        var configMemoryProvider = Substitute.For<IInMemoryProvider<ObsidianConfigObserver.Domain.Configuration.Configuration>>();
+        configMemoryProvider.GetAsync().Returns(ValueTask.FromResult<ObsidianConfigObserver.Domain.Configuration.Configuration>(null));
         
-        var config = new Configuration([
+        var config = new ObsidianConfigObserver.Domain.Configuration.Configuration([
             new Vault("abcd1234",
                 "/path/obsidian-name-space",
                 0)
@@ -26,17 +26,23 @@ public class ConfigurationEventsHandlerTests : UnitTests
                 Open = true
             }
         ]);
-        var fsProvider = Substitute.For<IFileSystemProvider<Configuration>>();
-        fsProvider.ReadAsync().Returns(Task.FromResult(config));
+        var configFsProvider = Substitute.For<IFileSystemProvider<ObsidianConfigObserver.Domain.Configuration.Configuration>>();
+        configFsProvider.ReadAsync().Returns(Task.FromResult(config));
 
-        var desktopEntryService = Substitute.For<IDesktopEntryUpdaterService>();
-        
+        var entity = new ObsidianConfigObserver.Domain.DesktopEntry.DesktopEntry()
+        {
+            Name = "Obsidian",
+            Type = "Type",
+            Exec = "/path/obsidian"
+        };
+        var entityFsProvider = Substitute.For<IFileSystemProvider<ObsidianConfigObserver.Domain.DesktopEntry.DesktopEntry>>();
+        entityFsProvider.ReadAsync().Returns(Task.FromResult(entity));
+
         ConfigureServices((services, _) =>
         {
-            services.Replace(ServiceDescriptor.Singleton(memoryProvider));
-            services.Replace(ServiceDescriptor.Transient(_ => fsProvider));
-            services.Replace(ServiceDescriptor.Transient(_ => memoryProvider));
-            services.Replace(ServiceDescriptor.Transient(_ => desktopEntryService));
+            services.Replace(ServiceDescriptor.Transient(_ => configFsProvider));
+            services.Replace(ServiceDescriptor.Transient(_ => configMemoryProvider));
+            services.Replace(ServiceDescriptor.Transient(_ => entityFsProvider));
         });
         
         await ExecuteInScope(async (services) =>
@@ -47,20 +53,21 @@ public class ConfigurationEventsHandlerTests : UnitTests
         
         config.Vaults.Any(x => x.Open).Should().BeFalse();
         
-        await memoryProvider.Received(1).Set(config);
-        await fsProvider.Received(1).SaveAsync(config);
-        await desktopEntryService.Received(1).UpdateAsync(config.Vaults);
+        await configMemoryProvider.Received(1).SetAsync(config);
+        await configFsProvider.Received(1).SaveAsync(config);
+        await entityFsProvider.Received(1).ReadAsync();
+        await entityFsProvider.Received(1).SaveAsync(Arg.Any<ObsidianConfigObserver.Domain.DesktopEntry.DesktopEntry>());
     }
     
     [Test]
     public async Task OnHandle_ShouldNormaliseAndUpdateConfigurationAndUpdateDesktopEntry_WhenChangedCountOfVaultsAtNewConfiguration()
     {
-        var currentConfig = new Configuration([
+        var currentConfig = new ObsidianConfigObserver.Domain.Configuration.Configuration([
             new Vault("abcd1234",
                 "/path/obsidian-name-space",
                 0)
         ]);
-        var newConfig = new Configuration([
+        var newConfig = new ObsidianConfigObserver.Domain.Configuration.Configuration([
             new Vault("abcd1234",
                 "/path/obsidian-name-space",
                 0),
@@ -71,20 +78,26 @@ public class ConfigurationEventsHandlerTests : UnitTests
                 Open = true
             }
         ]);
-        var memoryProvider = Substitute.For<IInMemoryProvider<Configuration>>();
-        memoryProvider.Get().Returns(Task.FromResult(currentConfig));
+        var memoryProvider = Substitute.For<IInMemoryProvider<ObsidianConfigObserver.Domain.Configuration.Configuration>>();
+        memoryProvider.GetAsync().Returns(ValueTask.FromResult(currentConfig));
         
-        var fsProvider = Substitute.For<IFileSystemProvider<Configuration>>();
+        var fsProvider = Substitute.For<IFileSystemProvider<ObsidianConfigObserver.Domain.Configuration.Configuration>>();
         fsProvider.ReadAsync().Returns(Task.FromResult(newConfig));
-
-        var desktopEntryService = Substitute.For<IDesktopEntryUpdaterService>();
         
+        var entity = new ObsidianConfigObserver.Domain.DesktopEntry.DesktopEntry()
+        {
+            Name = "Obsidian",
+            Type = "Type",
+            Exec = "/path/obsidian"
+        };
+        var entityFsProvider = Substitute.For<IFileSystemProvider<ObsidianConfigObserver.Domain.DesktopEntry.DesktopEntry>>();
+        entityFsProvider.ReadAsync().Returns(Task.FromResult(entity));
+
         ConfigureServices((services, _) =>
         {
-            services.Replace(ServiceDescriptor.Singleton(memoryProvider));
             services.Replace(ServiceDescriptor.Transient(_ => fsProvider));
             services.Replace(ServiceDescriptor.Transient(_ => memoryProvider));
-            services.Replace(ServiceDescriptor.Transient(_ => desktopEntryService));
+            services.Replace(ServiceDescriptor.Transient(_ => entityFsProvider));
         });
         
         await ExecuteInScope(async (services) =>
@@ -95,20 +108,21 @@ public class ConfigurationEventsHandlerTests : UnitTests
         
         newConfig.Vaults.Any(x => x.Open).Should().BeFalse();
         
-        await memoryProvider.Received(1).Set(newConfig);
+        await memoryProvider.Received(1).SetAsync(newConfig);
         await fsProvider.Received(1).SaveAsync(newConfig);
-        await desktopEntryService.Received(1).UpdateAsync(newConfig.Vaults);
+        await entityFsProvider.Received(1).ReadAsync();
+        await entityFsProvider.Received(1).SaveAsync(Arg.Any<ObsidianConfigObserver.Domain.DesktopEntry.DesktopEntry>());
     }
     
     [Test]
     public async Task OnHandle_ShouldNormaliseAndUpdateConfiguration_WhenNewConfigurationHasOpenPropertyOfAnyVault()
     {
-        var currentConfig = new Configuration([
+        var currentConfig = new ObsidianConfigObserver.Domain.Configuration.Configuration([
             new Vault("abcd1234",
                 "/path/obsidian-name-space",
                 0)
         ]);
-        var newConfig = new Configuration([
+        var newConfig = new ObsidianConfigObserver.Domain.Configuration.Configuration([
             new Vault("abcd1234",
                 "/path/obsidian-name-space",
                 0)
@@ -116,16 +130,14 @@ public class ConfigurationEventsHandlerTests : UnitTests
                 Open = true
             }
         ]);
-        var memoryProvider = Substitute.For<IInMemoryProvider<Configuration>>();
-        memoryProvider.Get().Returns(Task.FromResult(currentConfig));
+        var memoryProvider = Substitute.For<IInMemoryProvider<ObsidianConfigObserver.Domain.Configuration.Configuration>>();
+        memoryProvider.GetAsync().Returns(ValueTask.FromResult(currentConfig));
         
-        var fsProvider = Substitute.For<IFileSystemProvider<Configuration>>();
+        var fsProvider = Substitute.For<IFileSystemProvider<ObsidianConfigObserver.Domain.Configuration.Configuration>>();
         fsProvider.ReadAsync().Returns(Task.FromResult(newConfig));
-
         
         ConfigureServices((services, _) =>
         {
-            services.Replace(ServiceDescriptor.Singleton(memoryProvider));
             services.Replace(ServiceDescriptor.Transient(_ => fsProvider));
             services.Replace(ServiceDescriptor.Transient(_ => memoryProvider));
         });
@@ -138,19 +150,19 @@ public class ConfigurationEventsHandlerTests : UnitTests
         
         newConfig.Vaults.Any(x => x.Open).Should().BeFalse();
         
-        await memoryProvider.Received(1).Set(newConfig);
+        await memoryProvider.Received(1).SetAsync(newConfig);
         await fsProvider.Received(1).SaveAsync(newConfig);
     }
     
     [Test]
     public async Task OnHandle_ShouldNothingToDo_WhenChangedNowObservableProperties()
     {
-        var currentConfig = new Configuration([
+        var currentConfig = new ObsidianConfigObserver.Domain.Configuration.Configuration([
             new Vault("abcd1234",
                 "/path/obsidian-name-space",
                 0)
         ]);
-        var newConfig = new Configuration([
+        var newConfig = new ObsidianConfigObserver.Domain.Configuration.Configuration([
             new Vault("abcd1234",
                 "/path/obsidian-name-space",
                 0),
@@ -158,20 +170,17 @@ public class ConfigurationEventsHandlerTests : UnitTests
         {
             Frame = "hidden"
         };
-        var memoryProvider = Substitute.For<IInMemoryProvider<Configuration>>();
-        memoryProvider.Get().Returns(Task.FromResult(currentConfig));
+        var memoryProvider = Substitute.For<IInMemoryProvider<ObsidianConfigObserver.Domain.Configuration.Configuration>>();
+        memoryProvider.GetAsync().Returns(ValueTask.FromResult(currentConfig));
         
-        var fsProvider = Substitute.For<IFileSystemProvider<Configuration>>();
+        var fsProvider = Substitute.For<IFileSystemProvider<ObsidianConfigObserver.Domain.Configuration.Configuration>>();
         fsProvider.ReadAsync().Returns(Task.FromResult(newConfig));
 
-        var desktopEntryService = Substitute.For<IDesktopEntryUpdaterService>();
         
         ConfigureServices((services, _) =>
         {
-            services.Replace(ServiceDescriptor.Singleton(memoryProvider));
             services.Replace(ServiceDescriptor.Transient(_ => fsProvider));
             services.Replace(ServiceDescriptor.Transient(_ => memoryProvider));
-            services.Replace(ServiceDescriptor.Transient(_ => desktopEntryService));
         });
         
         await ExecuteInScope(async (services) =>
@@ -182,38 +191,33 @@ public class ConfigurationEventsHandlerTests : UnitTests
         
         newConfig.Vaults.Any(x => x.Open).Should().BeFalse();
         
-        await memoryProvider.Received(0).Set(newConfig);
+        await memoryProvider.Received(0).SetAsync(newConfig);
         await fsProvider.Received(0).SaveAsync(newConfig);
-        await desktopEntryService.Received(0).UpdateAsync(newConfig.Vaults);
     }
     
     [Test]
     public async Task OnHandle_ShouldNothingToDo_WhenConfigurationIsSame()
     {
-        var currentConfig = new Configuration([
+        var currentConfig = new ObsidianConfigObserver.Domain.Configuration.Configuration([
             new Vault("abcd1234",
                 "/path/obsidian-name-space",
                 0)
         ]);
-        var newConfig = new Configuration([
+        var newConfig = new ObsidianConfigObserver.Domain.Configuration.Configuration([
             new Vault("abcd1234",
                 "/path/obsidian-name-space",
                 0)
         ]);
-        var memoryProvider = Substitute.For<IInMemoryProvider<Configuration>>();
-        memoryProvider.Get().Returns(Task.FromResult(currentConfig));
+        var memoryProvider = Substitute.For<IInMemoryProvider<ObsidianConfigObserver.Domain.Configuration.Configuration>>();
+        memoryProvider.GetAsync().Returns(ValueTask.FromResult(currentConfig));
         
-        var fsProvider = Substitute.For<IFileSystemProvider<Configuration>>();
+        var fsProvider = Substitute.For<IFileSystemProvider<ObsidianConfigObserver.Domain.Configuration.Configuration>>();
         fsProvider.ReadAsync().Returns(Task.FromResult(newConfig));
 
-        var desktopEntryService = Substitute.For<IDesktopEntryUpdaterService>();
-        
         ConfigureServices((services, _) =>
         {
-            services.Replace(ServiceDescriptor.Singleton(memoryProvider));
             services.Replace(ServiceDescriptor.Transient(_ => fsProvider));
             services.Replace(ServiceDescriptor.Transient(_ => memoryProvider));
-            services.Replace(ServiceDescriptor.Transient(_ => desktopEntryService));
         });
         
         await ExecuteInScope(async (services) =>
@@ -224,8 +228,7 @@ public class ConfigurationEventsHandlerTests : UnitTests
         
         newConfig.Vaults.Any(x => x.Open).Should().BeFalse();
         
-        await memoryProvider.Received(0).Set(newConfig);
+        await memoryProvider.Received(0).SetAsync(newConfig);
         await fsProvider.Received(0).SaveAsync(newConfig);
-        await desktopEntryService.Received(0).UpdateAsync(newConfig.Vaults);
     }
 }

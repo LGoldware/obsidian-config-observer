@@ -13,11 +13,11 @@ public interface IIniConverter<T>
 
 public class DesktopEntryConverter : IIniConverter<DesktopEntry>
 {
-    private const string RootSection = "[Desktop Entry]";
+    private const string RootSection = "Desktop Entry";
 
     private readonly Regex sectionRegex = new(@"(?<=\[)(?<SectionName>[^\]]+)(?=\])");
     private readonly Regex keyValueRegex = new(@"(?<Key>[^=]+)=(?<Value>.+)");
-    private readonly Regex actionSectionRegex = new(@"(?<=\[Desktop Action )(?<Id>[^\]]+)(?=\])");
+    private readonly Regex actionSectionRegex = new(@"(?<=Desktop Action )(?<Id>[^\]]+)(?=)");
 
     public DesktopEntry Deserialize(string[] lines)
     {
@@ -44,6 +44,11 @@ public class DesktopEntryConverter : IIniConverter<DesktopEntry>
                         sectionDictionary = new Dictionary<string, string>();
                     }
 
+                    if (key == "Actions")
+                    {
+                        continue;
+                    }
+                    
                     sectionDictionary[key] = value;
                     content[currentSectionName] = sectionDictionary;
                 }
@@ -86,7 +91,7 @@ public class DesktopEntryConverter : IIniConverter<DesktopEntry>
     {
         StringBuilder builder = new();
         
-        builder.Append(RootSection);
+        builder.AppendLine($"[{RootSection}]");
         builder.AppendLine($"Name={entry.Name}");
         builder.AppendLine($"Type={entry.Type}");
         builder.AppendLine($"Exec={entry.Exec}");
