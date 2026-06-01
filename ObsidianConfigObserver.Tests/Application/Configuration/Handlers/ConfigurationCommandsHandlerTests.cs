@@ -3,7 +3,6 @@ using Microsoft.Extensions.DependencyInjection.Extensions;
 using NSubstitute;
 using ObsidianConfigObserver.Application.Data;
 using ObsidianConfigObserver.Contracts.Configuration.Commands;
-using ObsidianConfigObserver.Contracts.Configuration.Events;
 using ObsidianConfigObserver.Tests.Tools;
 using SlimMessageBus;
 

@@ -6,21 +6,21 @@ namespace ObsidianConfigObserver.Desktop.Daemon.Services;
 
 public class ConfigFileWatcher(IServiceProvider serviceProvider, PathCollectionHelper pathCollection) : IHostedService
 {
-    private FileSystemWatcher? _fileWatcher;
+    private FileSystemWatcher? fileWatcher;
     
     public async Task StartAsync(CancellationToken cancellationToken)
     {
         if (File.Exists(pathCollection.ConfigurationFilePath))
         {
-            await using var scope = serviceProvider.CreateAsyncScope();
-            var messageBus = scope.ServiceProvider.GetRequiredService<IMessageBus>();
+            await using AsyncServiceScope scope = serviceProvider.CreateAsyncScope();
+            IMessageBus messageBus = scope.ServiceProvider.GetRequiredService<IMessageBus>();
             await messageBus.Publish(new ConfigurationUpdatedEvent(), cancellationToken: cancellationToken)
                 .ConfigureAwait(false);
         }
 
         Directory.CreateDirectory(Path.GetDirectoryName(pathCollection.ConfigurationFilePath)!);
         
-        _fileWatcher = new FileSystemWatcher()
+        fileWatcher = new FileSystemWatcher()
         {
             Path = Path.GetDirectoryName(pathCollection.ConfigurationFilePath)!,
             Filter = Path.GetFileName(pathCollection.ConfigurationFilePath),
@@ -28,29 +28,29 @@ public class ConfigFileWatcher(IServiceProvider serviceProvider, PathCollectionH
                            NotifyFilters.LastWrite |
                            NotifyFilters.Size
         };
-        _fileWatcher.Changed += OnChanged;
-        _fileWatcher.Created += OnChanged;
-        _fileWatcher.Error += OnError;
+        fileWatcher.Changed += OnChanged;
+        fileWatcher.Created += OnChanged;
+        fileWatcher.Error += OnError;
         
-        _fileWatcher.EnableRaisingEvents = true;
+        fileWatcher.EnableRaisingEvents = true;
     }
     
     public Task StopAsync(CancellationToken cancellationToken)
     {
-        _fileWatcher!.EnableRaisingEvents = false;
-        _fileWatcher.Changed -= OnChanged;
-        _fileWatcher.Created -= OnChanged;
-        _fileWatcher.Error -= OnError;
+        fileWatcher!.EnableRaisingEvents = false;
+        fileWatcher.Changed -= OnChanged;
+        fileWatcher.Created -= OnChanged;
+        fileWatcher.Error -= OnError;
             
-        _fileWatcher.Dispose();
+        fileWatcher.Dispose();
 
         return Task.CompletedTask;
     }
     
     private void OnChanged(object sender, FileSystemEventArgs e)
     {
-        using var scope = serviceProvider.CreateScope();
-        var mediator = scope.ServiceProvider.GetRequiredService<IMessageBus>();
+        using IServiceScope scope = serviceProvider.CreateScope();
+        IMessageBus mediator = scope.ServiceProvider.GetRequiredService<IMessageBus>();
         mediator.Publish(new ConfigurationUpdatedEvent());
     }
     

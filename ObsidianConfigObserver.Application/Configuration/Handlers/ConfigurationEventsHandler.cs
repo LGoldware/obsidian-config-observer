@@ -25,7 +25,7 @@ internal class ConfigurationEventsHandler(
             .ConfigureAwait(false);
 
         var trigger = current.GetTriggerToUpdate(loaded);
-        logger.LogInformation("Update trigger is {trigger}", trigger);
+        logger.LogInformation("Update trigger is {Trigger}", trigger);
 
         switch (trigger)
         {

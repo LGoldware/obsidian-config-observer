@@ -2,7 +2,7 @@ using ObsidianConfigObserver.Application.Extensions;
 using ObsidianConfigObserver.Desktop.Daemon.Extensions;
 using ObsidianConfigObserver.Infrastructure.Extensions;
 
-var builder = Host.CreateDefaultBuilder(args);
+IHostBuilder builder = Host.CreateDefaultBuilder(args);
 builder.UseSystemd();
 builder.ConfigureServices(x =>
 {
@@ -11,5 +11,5 @@ builder.ConfigureServices(x =>
     x.AddDaemonLayer();
 });
 
-var app = builder.Build();
+IHost app = builder.Build();
 app.Run();

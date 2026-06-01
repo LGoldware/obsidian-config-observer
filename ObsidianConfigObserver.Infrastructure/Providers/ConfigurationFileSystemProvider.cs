@@ -27,7 +27,7 @@ internal class ConfigurationFileSystemProvider(
                 return null;
             }
 
-            var raw = await File.ReadAllTextAsync(path, cancellationToken).ConfigureAwait(false);
+            string raw = await File.ReadAllTextAsync(path, cancellationToken).ConfigureAwait(false);
             return JsonSerializer.Deserialize<Configuration>(raw, jsonOptions.Value);
         }
         catch (JsonException ex)
@@ -54,10 +54,10 @@ internal class ConfigurationFileSystemProvider(
     {
         try
         {
-            await using var fileStream = new FileStream(path, FileMode.Create, FileAccess.Write, FileShare.None);
-            await using var sw = new StreamWriter(fileStream);
+            await using FileStream fileStream = new FileStream(path, FileMode.Create, FileAccess.Write, FileShare.None);
+            await using StreamWriter sw = new StreamWriter(fileStream);
         
-            var json = JsonSerializer.Serialize(config, jsonOptions.Value);
+            string json = JsonSerializer.Serialize(config, jsonOptions.Value);
             await sw.WriteAsync(json).ConfigureAwait(false);
         }
         catch (JsonException ex)

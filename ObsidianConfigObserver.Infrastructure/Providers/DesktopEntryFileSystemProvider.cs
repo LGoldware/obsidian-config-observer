@@ -23,7 +23,7 @@ public class DesktopEntryFileSystemProvider(
         {
             if (!File.Exists(path))
             {
-                logger.LogError("File does not exist: {path}", path);
+                logger.LogError("File does not exist: {Path}", path);
                 return null;
             }
 
@@ -34,19 +34,19 @@ public class DesktopEntryFileSystemProvider(
         }
         catch (KeyNotFoundException ex)
         {
-            logger.LogError(ex, "File contains invalid structure: {path}", path);
+            logger.LogError(ex, "File contains invalid structure: {Path}", path);
         }
         catch (UnauthorizedAccessException ex)
         {
-            logger.LogError(ex, "Access denied: {path}", path);
+            logger.LogError(ex, "Access denied: {Path}", path);
         }
         catch (IOException ex)
         {
-            logger.LogError(ex, "I/O error while reading file: {path}", path);
+            logger.LogError(ex, "I/O error while reading file: {Path}", path);
         }
         catch (Exception ex)
         {
-            logger.LogCritical(ex, "Unexpected error reading file: {path}", path);
+            logger.LogCritical(ex, "Unexpected error reading file: {Path}", path);
         }
 
         return null;
@@ -65,15 +65,15 @@ public class DesktopEntryFileSystemProvider(
         }
         catch (UnauthorizedAccessException ex)
         {
-            logger.LogError(ex, "Access denied: {path}", path);
+            logger.LogError(ex, "Access denied: {Path}", path);
         }
         catch (IOException ex)
         {
-            logger.LogError(ex, "I/O error writing file: {path}", path);
+            logger.LogError(ex, "I/O error writing file: {Path}", path);
         }
         catch (Exception ex)
         {
-            logger.LogCritical(ex, "Unexpected error writing file: {path}", path);
+            logger.LogCritical(ex, "Unexpected error writing file: {Path}", path);
         }
     }
 }

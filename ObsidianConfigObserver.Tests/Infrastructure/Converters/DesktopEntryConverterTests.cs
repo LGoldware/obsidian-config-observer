@@ -1,5 +1,4 @@
 using FluentAssertions;
-using NSubstitute.ExceptionExtensions;
 using ObsidianConfigObserver.Domain.DesktopEntry;
 using ObsidianConfigObserver.Infrastructure.Converters;
 using ObsidianConfigObserver.Tests.Tools;
