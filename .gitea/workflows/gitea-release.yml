@@ -26,4 +26,6 @@ jobs:
       package_depends: ${{ vars.PACKAGE_DEPENDS }}
       package_description: ${{ vars.PACKAGE_DESCRIPTION }}
       package_maintainer: ${{ vars.PACKAGE_MAINTAINER }}
+      registry_user: ${{ vars.REGISTRY_USER }}
+    secrets:
       registry_api_key: ${{ secrets.REGISTRY_TOKEN }}
