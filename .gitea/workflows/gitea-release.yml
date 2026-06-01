@@ -12,6 +12,7 @@ jobs:
     uses: https://git.lware.in/devops/cicd/.gitea/workflows/dotnet.yaml@master
     needs: [release-check-rules]
     with:
+      solution_file: ${{ vars.SOLUTION_FILE }}
       configuration: 'Release'
       publish_artifacts: 'true'
   
