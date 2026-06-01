@@ -2,7 +2,7 @@
     <Import Project="../solution.props"/>
     <PropertyGroup>
         <TargetFramework>net10.0</TargetFramework>
-        <RuntimeIdentifier>linux-x64</RuntimeIdentifier>
+        <RuntimeIdentifiers>linux-x64</RuntimeIdentifiers>
         <UserSecretsId>dotnet-ObsidianConfigObserver.BackgroundService-ac2f8759-9bb8-4324-a278-08589f9160aa</UserSecretsId>
     </PropertyGroup>
     
