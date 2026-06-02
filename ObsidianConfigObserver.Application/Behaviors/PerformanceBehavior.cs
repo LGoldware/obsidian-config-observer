@@ -6,7 +6,7 @@ using SlimMessageBus.Host.Interceptor;
 namespace ObsidianConfigObserver.Application.Behaviors;
 
 [DebuggerStepThrough]
-internal class PerformanceBehavior<TRequest, TResponse>(ILogger<LoggingBehavior<TRequest, TResponse>> logger)
+internal class PerformanceBehavior<TRequest, TResponse>(ILogger<PerformanceBehavior<TRequest, TResponse>> logger)
     : ISendInterceptor<TRequest, TResponse>
     where TRequest : notnull
 {
@@ -15,7 +15,7 @@ internal class PerformanceBehavior<TRequest, TResponse>(ILogger<LoggingBehavior<
     public async Task<TResponse> OnHandle(TRequest request, Func<Task<TResponse>> next, IProducerContext context)
     {
         timer.Start();
-        var response = await next().ConfigureAwait(false);
+        TResponse response = await next().ConfigureAwait(false);
         timer.Stop();
 
         if (timer.ElapsedMilliseconds > 500)
