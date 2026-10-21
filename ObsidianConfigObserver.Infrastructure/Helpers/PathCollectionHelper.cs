@@ -7,6 +7,8 @@ namespace ObsidianConfigObserver.Infrastructure.Helpers;
 [ServiceDescriptor(typeof(PathCollectionHelper), ServiceLifetime.Singleton)]
 public class PathCollectionHelper
 {
+    private const string DefaultDesktopEntryName = "md.obsidian.Obsidian.desktop";
+    
     public string ConfigurationFilePath { get; }
     public string UserDesktopEntryFilePath { get; }
     public string CommonDesktopEntryFilePath { get; }
@@ -40,7 +42,7 @@ public class PathCollectionHelper
             UserDesktopEntryFilePath = Path.Combine(
                 Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData),
                 "applications",
-                "obsidian.desktop");
+                DefaultDesktopEntryName);
         }
         
         var commonEntryPath = configuration.GetValue<string>("PathCollection:CommonDesktopEntryFilePath");
@@ -56,7 +58,7 @@ public class PathCollectionHelper
             CommonDesktopEntryFilePath = Path.Combine(
                 Environment.GetFolderPath(Environment.SpecialFolder.CommonApplicationData),
                 "applications",
-                "obsidian.desktop");
+                DefaultDesktopEntryName);
         }
     }
 }

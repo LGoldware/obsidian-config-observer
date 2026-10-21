@@ -227,7 +227,7 @@ public class PathCollectionHelperTests : UnitTests
     {
         var expected = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData),
             "applications",
-            "obsidian.desktop");
+            "md.obsidian.Obsidian.desktop");
         
         ConfigureServices((services, _) =>
         {
@@ -256,7 +256,7 @@ public class PathCollectionHelperTests : UnitTests
     {
         var expected = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData),
             "applications",
-            "obsidian.desktop");
+            "md.obsidian.Obsidian.desktop");
         
         ConfigureServices((services, _) =>
         {
@@ -288,7 +288,7 @@ public class PathCollectionHelperTests : UnitTests
     {
         var expected = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData),
             "applications",
-            "obsidian.desktop");
+            "md.obsidian.Obsidian.desktop");
         
         ConfigureServices((services, _) =>
         {
@@ -320,7 +320,7 @@ public class PathCollectionHelperTests : UnitTests
     {
         var expected = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.CommonApplicationData),
             "applications",
-            "obsidian.desktop");
+            "md.obsidian.Obsidian.desktop");
         
         ConfigureServices((services, _) =>
         {
@@ -349,7 +349,7 @@ public class PathCollectionHelperTests : UnitTests
     {
         var expected = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.CommonApplicationData),
             "applications",
-            "obsidian.desktop");
+            "md.obsidian.Obsidian.desktop");
         
         ConfigureServices((services, _) =>
         {
@@ -381,7 +381,7 @@ public class PathCollectionHelperTests : UnitTests
     {
         var expected = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.CommonApplicationData),
             "applications",
-            "obsidian.desktop");
+            "md.obsidian.Obsidian.desktop");
         
         ConfigureServices((services, _) =>
         {
