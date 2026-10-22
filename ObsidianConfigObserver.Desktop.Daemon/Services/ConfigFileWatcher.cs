@@ -1,25 +1,29 @@
+using System.Threading.Channels;
 using ObsidianConfigObserver.Contracts.Configuration.Events;
 using ObsidianConfigObserver.Infrastructure.Helpers;
 using SlimMessageBus;
 
 namespace ObsidianConfigObserver.Desktop.Daemon.Services;
 
-public class ConfigFileWatcher(IServiceProvider serviceProvider, PathCollectionHelper pathCollection) : IHostedService
+public class ConfigFileWatcher(
+    IServiceProvider serviceProvider,
+    PathCollectionHelper pathCollection,
+    ILogger<ConfigFileWatcher> logger)
+    : BackgroundService
 {
     private FileSystemWatcher? fileWatcher;
-    
-    public async Task StartAsync(CancellationToken cancellationToken)
-    {
-        if (File.Exists(pathCollection.ConfigurationFilePath))
-        {
-            await using AsyncServiceScope scope = serviceProvider.CreateAsyncScope();
-            IMessageBus messageBus = scope.ServiceProvider.GetRequiredService<IMessageBus>();
-            await messageBus.Publish(new ConfigurationUpdatedEvent(), cancellationToken: cancellationToken)
-                .ConfigureAwait(false);
-        }
 
+    private readonly Channel<FileSystemEventArgs> eventsChannel = Channel.CreateUnbounded<FileSystemEventArgs>(
+        new UnboundedChannelOptions
+        {
+            SingleReader = true,
+            SingleWriter = true,
+        });
+
+    public override async Task StartAsync(CancellationToken cancellationToken)
+    {
         Directory.CreateDirectory(Path.GetDirectoryName(pathCollection.ConfigurationFilePath)!);
-        
+
         fileWatcher = new FileSystemWatcher()
         {
             Path = Path.GetDirectoryName(pathCollection.ConfigurationFilePath)!,
@@ -31,31 +35,65 @@ public class ConfigFileWatcher(IServiceProvider serviceProvider, PathCollectionH
         fileWatcher.Changed += OnChanged;
         fileWatcher.Created += OnChanged;
         fileWatcher.Error += OnError;
-        
-        fileWatcher.EnableRaisingEvents = true;
-    }
-    
-    public Task StopAsync(CancellationToken cancellationToken)
-    {
-        fileWatcher!.EnableRaisingEvents = false;
-        fileWatcher.Changed -= OnChanged;
-        fileWatcher.Created -= OnChanged;
-        fileWatcher.Error -= OnError;
-            
-        fileWatcher.Dispose();
 
-        return Task.CompletedTask;
+        fileWatcher.EnableRaisingEvents = true;
+
+        await base.StartAsync(cancellationToken);
     }
-    
-    private void OnChanged(object sender, FileSystemEventArgs e)
+
+    private async Task NotifyListeners(CancellationToken cancellationToken)
     {
-        using IServiceScope scope = serviceProvider.CreateScope();
-        IMessageBus mediator = scope.ServiceProvider.GetRequiredService<IMessageBus>();
-        mediator.Publish(new ConfigurationUpdatedEvent());
+        await using AsyncServiceScope scope = serviceProvider.CreateAsyncScope();
+        IMessageBus messageBus = scope.ServiceProvider.GetRequiredService<IMessageBus>();
+        await messageBus.Publish(new ConfigurationUpdatedEvent(), cancellationToken: cancellationToken)
+            .ConfigureAwait(false);
     }
-    
-    private void OnError(object sender, ErrorEventArgs e)
+
+    protected override async Task ExecuteAsync(CancellationToken stoppingToken)
     {
-        throw new ApplicationException(e.ToString());
+        if (File.Exists(pathCollection.ConfigurationFilePath))
+        {
+            await NotifyListeners(stoppingToken);
+        }
+
+        await foreach (FileSystemEventArgs eventArgs in eventsChannel.Reader.ReadAllAsync(stoppingToken))
+        {
+            try
+            {
+                // solution of fileWatcher debounce
+                await Task.Delay(200, stoppingToken);
+                while (eventsChannel.Reader.TryRead(out _))
+                {
+                }
+                
+                await NotifyListeners(stoppingToken);
+            }
+            catch (OperationCanceledException)
+            {
+                break;
+            }
+        }
     }
+
+    public override async Task StopAsync(CancellationToken cancellationToken)
+    {
+        if (fileWatcher != null)
+        {
+            fileWatcher.EnableRaisingEvents = false;
+            fileWatcher.Changed -= OnChanged;
+            fileWatcher.Created -= OnChanged;
+            fileWatcher.Error -= OnError;
+
+            fileWatcher.Dispose();
+        }
+
+        eventsChannel.Writer.Complete();
+
+        await base.StopAsync(cancellationToken);
+    }
+
+    private void OnChanged(object sender, FileSystemEventArgs e) => eventsChannel.Writer.TryWrite(e);
+
+    private void OnError(object sender, ErrorEventArgs e) =>
+        logger.LogError(e.GetException(), "Inner exception of FileSystemWatcher");
 }
